@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use HedgeStream in your research, please cite it."
+title: "HedgeStream: Balanced Hypergraph Partitioning in the Hyperedge-Stream Model"
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/KaHIP/HedgeStream"
+authors:
+  - family-names: Schulz
+    given-names: Christian
+    affiliation: "Heidelberg University, Heidelberg, Germany"
+preferred-citation:
+  type: article
+  title: "Balanced Hypergraph Partitioning in the Hyperedge-Stream Model"
+  authors:
+    - family-names: Schulz
+      given-names: Christian
+      affiliation: "Heidelberg University, Heidelberg, Germany"
+  journal: "CoRR"
+  volume: "abs/2612.22993"
+  year: 2026
+  doi: "10.48550/arXiv.2612.22993"
+  url: "https://arxiv.org/abs/2612.22993"

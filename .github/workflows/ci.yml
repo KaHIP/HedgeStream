@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gcc, cxx: g++, options: ""}
+          - {name: gcc portable, cxx: g++, options: "-DHEDGESTREAM_NATIVE=OFF"}
+          - {name: gcc 8 slots and profiling, cxx: g++, options: "-DHEDGESTREAM_MAX_SKETCH_SLOTS=8 -DHEDGESTREAM_PROFILE=ON"}
+          - {name: gcc 16 slots, cxx: g++, options: "-DHEDGESTREAM_MAX_SKETCH_SLOTS=16"}
+          - {name: gcc 1 slot, cxx: g++, options: "-DHEDGESTREAM_MAX_SKETCH_SLOTS=1"}
+          - {name: clang, cxx: clang++, options: ""}
+          - {name: sanitizers, cxx: g++, options: "-DCMAKE_BUILD_TYPE=RelWithDebInfo -DHEDGESTREAM_SANITIZE=address,undefined"}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.options }}
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

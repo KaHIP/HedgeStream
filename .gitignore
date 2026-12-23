@@ -1,0 +1,4 @@
+/build*/
+/tasks/
+compile_commands.json
+__pycache__/

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="Helvetica, Arial, sans-serif">
+<title>Overview of HedgeStream</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#444"/></marker></defs>
+<rect width="960" height="430" rx="10" fill="#fff"/>
+<rect x="30" y="95" width="170" height="110" rx="8" fill="#e8f0fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="115.0" y="120" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Net stream</text>
+<text x="115.0" y="143" text-anchor="middle" font-size="13" fill="#333">hMetis file or</text>
+<text x="115.0" y="162" text-anchor="middle" font-size="13" fill="#333">any other source,</text>
+<text x="115.0" y="181" text-anchor="middle" font-size="13" fill="#333">one net at a time</text>
+<rect x="320" y="75" width="330" height="150" rx="8" fill="#e9f5ea" stroke="#4d9a55" stroke-width="1.5"/>
+<text x="485.0" y="100" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Process a net</text>
+<text x="485.0" y="123" text-anchor="middle" font-size="13" fill="#333">1. place new vertices: most pins, size penalty</text>
+<text x="485.0" y="142" text-anchor="middle" font-size="13" fill="#333">2. vote for the blocks with most pins</text>
+<text x="485.0" y="161" text-anchor="middle" font-size="13" fill="#333">3. move pins to better blocks</text>
+<rect x="760" y="95" width="170" height="110" rx="8" fill="#e9f5ea" stroke="#4d9a55" stroke-width="1.5"/>
+<text x="845.0" y="120" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Final sweep</text>
+<text x="845.0" y="143" text-anchor="middle" font-size="13" fill="#333">move vertices using</text>
+<text x="845.0" y="162" text-anchor="middle" font-size="13" fill="#333">the sketches only,</text>
+<text x="845.0" y="181" text-anchor="middle" font-size="13" fill="#333">no input needed</text>
+<rect x="30" y="295" width="210" height="100" rx="8" fill="#fdf1e2" stroke="#d08a35" stroke-width="1.5"/>
+<text x="135.0" y="320" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Buffer (first pass)</text>
+<text x="135.0" y="343" text-anchor="middle" font-size="13" fill="#333">at most 16384 nets,</text>
+<text x="135.0" y="362" text-anchor="middle" font-size="13" fill="#333">fullest nets first</text>
+<rect x="320" y="295" width="330" height="100" rx="8" fill="#fdf1e2" stroke="#d08a35" stroke-width="1.5"/>
+<text x="485.0" y="320" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">State per vertex</text>
+<text x="485.0" y="343" text-anchor="middle" font-size="13" fill="#333">block, and a sketch of its affinity to</text>
+<text x="485.0" y="362" text-anchor="middle" font-size="13" fill="#333">t = 5 blocks (Misra-Gries)</text>
+<rect x="760" y="295" width="170" height="100" rx="8" fill="#e8f0fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="845.0" y="320" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Partition</text>
+<text x="845.0" y="343" text-anchor="middle" font-size="13" fill="#333">k balanced blocks</text>
+<path d="M200 150H318" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M650 150H758" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M845 205V293" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M150 205V293" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="158" y="254" text-anchor="start" font-size="13" font-style="italic" fill="#555">few assigned pins</text>
+<path d="M240 320H280V205H318" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="288" y="262" text-anchor="start" font-size="13" font-style="italic" fill="#555">flush</text>
+<path d="M485 227V293" fill="none" stroke="#444" stroke-width="1.8" marker-start='url(#a)' marker-end="url(#a)"/>
+<text x="495" y="265" text-anchor="start" font-size="13" font-style="italic" fill="#555">read and update</text>
+<path d="M650 345H700V185H758" fill="none" stroke="#444" stroke-width="1.8" marker-start='url(#a)' marker-end="url(#a)"/>
+<path d="M845 95V38H115V93" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray='6 4' marker-end="url(#a)"/>
+<text x="480" y="30" text-anchor="middle" font-size="13" font-style="italic" fill="#555">optional further passes: keep the sketches, skip internal nets</text>
+</svg>
