@@ -17,15 +17,18 @@ public:
         : gamma_(config.gamma), temper_(config.temper_alpha) {
         const double n = config.num_vertices;
         const double m = double(config.num_nets > 0 ? config.num_nets : config.num_vertices);
-        alpha_ = 0.7 * std::sqrt(double(config.num_blocks)) * m / std::pow(n, gamma_);
-
+        // By default the exponent is 1/2. The result of std::sqrt is the same
+        // everywhere, that of std::pow depends on the math library.
         const double exponent = gamma_ - 1.0;
-        max_power_ = std::pow(double(max_block_size), exponent);
+        const auto raise = [exponent](double size) {
+            return exponent == 0.5 ? std::sqrt(size) : std::pow(size, exponent);
+        };
+        alpha_ = 0.7 * std::sqrt(double(config.num_blocks)) * m / (n * raise(n));
+        max_power_ = raise(double(max_block_size));
         // No block can hold more than all vertices, whatever epsilon allows.
         const std::int64_t largest = std::min<std::int64_t>(max_block_size, config.num_vertices);
         power_.resize(largest + 2);
-        for (std::int64_t size = 0; size <= largest + 1; ++size)
-            power_[size] = std::pow(double(size), exponent);
+        for (std::int64_t size = 0; size <= largest + 1; ++size) power_[size] = raise(double(size));
     }
 
     /// The factor alpha * gamma of the given pass.

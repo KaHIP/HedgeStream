@@ -40,9 +40,14 @@ The unit tests cover the data structures, the readers, and the partitioner with 
 `cli_test.py` (requires Python 3) runs the program with every option on generated instances, and
 checks the partitions and the reported quality independently.
 
-Partitions are deterministic for a given binary. As in all floating-point code, compilers and target
-CPUs (fused multiply-add) may round differently, and standard libraries order equal elements
-differently in `std::sort` and `std::nth_element`. Different builds can thus yield different partitions.
+Partitions must be the same with every compiler, standard library and CPU; `partitioner_test` compares
+them with a checksum. This needs some care:
+
+- The compiler must not fuse multiplications and additions, which round differently. Our targets are
+  compiled with `-ffp-contract=off`; projects that link the library have to set this flag themselves.
+- `std::sort`, `std::nth_element` etc. leave equal elements in an unspecified order. Comparisons must
+  define the order of all elements.
+- `std::pow` and similar functions depend on the math library; `std::sqrt` does not.
 
 ## Comparing two versions
 

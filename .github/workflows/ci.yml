@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
@@ -17,10 +17,15 @@ jobs:
           - {name: gcc 16 slots, cxx: g++, options: "-DHEDGESTREAM_MAX_SKETCH_SLOTS=16"}
           - {name: gcc 1 slot, cxx: g++, options: "-DHEDGESTREAM_MAX_SKETCH_SLOTS=1"}
           - {name: clang, cxx: clang++, options: ""}
+          - {name: clang libc++, cxx: clang++, options: "-DCMAKE_CXX_FLAGS=-stdlib=libc++", packages: libc++-dev libc++abi-dev}
+          - {name: macos, os: macos-15, cxx: clang++, options: ""}
           - {name: sanitizers, cxx: g++, options: "-DCMAKE_BUILD_TYPE=RelWithDebInfo -DHEDGESTREAM_SANITIZE=address,undefined"}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install packages
+        if: matrix.packages
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
       - name: Configure
         run: cmake -S . -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.options }}
       - name: Build

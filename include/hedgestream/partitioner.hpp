@@ -341,6 +341,27 @@ private:
 
     // ─── Votes and moves ────────────────────────────────────────────────
 
+    /// The first `count` blocks in descending order of pins of the current net. Ties
+    /// are broken by block id, not left to the standard library: the order of equal
+    /// elements in its algorithms differs between platforms.
+    HEDGESTREAM_ALWAYS_INLINE const BlockIndex* rank_by_pins(BlockList blocks, std::int32_t count) {
+        const auto precedes = [this](BlockIndex a, BlockIndex b) {
+            const std::int32_t pins_a = pins_in_block_[a];
+            const std::int32_t pins_b = pins_in_block_[b];
+            return pins_a != pins_b ? pins_a > pins_b : a < b;
+        };
+        BlockIndex* ranked = ranked_.data();
+        std::int32_t num_ranked = 0;
+        for (const BlockIndex block : blocks) {
+            if (num_ranked == count && !precedes(block, ranked[count - 1])) continue;
+            std::int32_t rank = num_ranked < count ? num_ranked++ : count - 1;
+            for (; rank > 0 && precedes(block, ranked[rank - 1]); --rank)
+                ranked[rank] = ranked[rank - 1];
+            ranked[rank] = block;
+        }
+        return ranked;
+    }
+
     /// Restrict nets that touch many blocks to the blocks with most pins. The
     /// others hold few pins; their votes are noise that wears down the sketches.
     HEDGESTREAM_ALWAYS_INLINE Candidates select_candidates(const NetState& net) {
@@ -349,22 +370,18 @@ private:
         BlockList targets{occupied_.data(), num_occupied};
 
         if (cap > 0 && num_occupied > cap) {
-            BlockIndex* ranked = ranked_.data();
-            std::copy_n(occupied_.data(), num_occupied, ranked);
-            std::nth_element(ranked, ranked + cap, ranked + num_occupied,
-                             [this](BlockIndex a, BlockIndex b) {
-                                 return pins_in_block_[a] > pins_in_block_[b];
-                             });
-            std::int32_t count = cap;
-            if (config_.use_large_net_rules && net.pins.size() > kPluralityNetSize) {
-                // The plurality block is unambiguous, further votes add nothing.
-                count = 1;
-            } else {
-                // Do not cut arbitrarily through blocks with equal pin counts.
-                const std::int32_t tie = pins_in_block_[ranked[cap - 1]];
-                for (std::int32_t i = cap; i < num_occupied && count < kMaxTiedCandidates; ++i)
-                    if (pins_in_block_[ranked[i]] == tie) ranked[count++] = ranked[i];
-            }
+            // In nets this large, the plurality block is unambiguous, further votes
+            // add nothing.
+            const bool plurality =
+                config_.use_large_net_rules && net.pins.size() > kPluralityNetSize;
+            const std::int32_t num_ranked =
+                plurality ? 1 : std::min(num_occupied, std::max(cap, kMaxTiedCandidates));
+            const BlockIndex* ranked = rank_by_pins(targets, num_ranked);
+            std::int32_t count = plurality ? 1 : cap;
+            // Do not cut arbitrarily through blocks with equal pin counts.
+            while (count < num_ranked &&
+                   pins_in_block_[ranked[count]] == pins_in_block_[ranked[cap - 1]])
+                ++count;
             targets = {ranked, count};
         }
 
