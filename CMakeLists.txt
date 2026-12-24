@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(hedgestream VERSION 1.0.0 LANGUAGES CXX
+project(hedgestream VERSION 1.1.0 LANGUAGES CXX
         DESCRIPTION "Balanced hypergraph partitioning in the hyperedge-stream model")
 
 if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
