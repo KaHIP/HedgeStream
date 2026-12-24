@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <iostream>
 #include <random>
 #include <stdexcept>
 #include <vector>
@@ -122,6 +123,45 @@ void block_id_types_agree() {
     }
 }
 
+/// Nets of 2 to 200 pins without structure: they touch many blocks, often with
+/// equally many pins.
+Hypergraph unstructured(VertexId num_vertices, int num_nets) {
+    std::mt19937 rng(7);
+    Hypergraph hypergraph(num_vertices);
+    for (int net = 0; net < num_nets; ++net) {
+        const auto size = VertexId(net % 100 == 0 ? 200 : 2 + rng() % 20);
+        const auto first = VertexId(rng() % num_vertices);
+        const auto stride = VertexId(1 + rng() % 40);
+        for (VertexId i = 0; i < size; ++i) hypergraph.add_pin((first + i * stride) % num_vertices);
+        hypergraph.finish_net();
+    }
+    return hypergraph;
+}
+
+template <typename PolicyT>
+void add_to_checksum(std::uint32_t& checksum, const Hypergraph& hypergraph, BlockIndex num_blocks) {
+    Partitioner<std::uint16_t, PolicyT> partitioner(config_for(hypergraph, num_blocks));
+    for (int pass = 0; pass < 3; ++pass) run_pass(partitioner, hypergraph);
+    for (VertexId v = 0; v < hypergraph.num_vertices(); ++v)
+        checksum = (checksum ^ std::uint32_t(partitioner.block_of(v))) * 16777619U;  // FNV-1a
+}
+
+/// The partitions must not depend on the compiler, the CPU or the standard
+/// library. A change that intentionally alters partitions updates the checksum.
+void partitions_are_the_same_on_every_platform() {
+    if constexpr (kMaxSketchSlots >= Config{}.sketch_slots) {
+        constexpr std::uint32_t kExpected = 993263674U;
+        std::uint32_t checksum = 2166136261U;
+        for (const Hypergraph& hypergraph : {clustered(40, 100, 20000), unstructured(9973, 20000)})
+            for (const BlockIndex num_blocks : {2, 17, 64, 700}) {
+                add_to_checksum<Policy<Objective::Connectivity>>(checksum, hypergraph, num_blocks);
+                add_to_checksum<Policy<Objective::CutSquared>>(checksum, hypergraph, num_blocks);
+            }
+        if (checksum != kExpected) std::cerr << "checksum: " << checksum << "U\n";
+        CHECK(checksum == kExpected);
+    }
+}
+
 void clusters_are_found() {
     if (kMaxSketchSlots < 2) return;  // moves need two tracked blocks
     const Hypergraph hypergraph = clustered(8, 200, 20000);
@@ -184,6 +224,7 @@ int main() {
     partitions_are_complete_and_balanced();
     all_policies_compute_valid_partitions();
     block_id_types_agree();
+    partitions_are_the_same_on_every_platform();
     clusters_are_found();
     vertices_without_nets_stay_unassigned();
     internal_nets_are_skipped_when_restreaming();

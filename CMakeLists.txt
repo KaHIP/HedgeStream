@@ -34,6 +34,9 @@ target_compile_definitions(hedgestream_lib PUBLIC
 # Flags of our own targets; projects that link the library choose their own.
 add_library(hedgestream_flags INTERFACE)
 target_compile_options(hedgestream_flags INTERFACE
+  # Fused multiply-adds round differently: without this flag, partitions would
+  # depend on the compiler and the CPU.
+  -ffp-contract=off
   -Wall -Wextra -fno-signed-zeros -fno-trapping-math -ffinite-math-only
   $<$<BOOL:${HEDGESTREAM_NATIVE}>:-march=native>)
 if(HEDGESTREAM_NATIVE)

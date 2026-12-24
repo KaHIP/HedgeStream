@@ -1,7 +1,6 @@
 // Block sizes with constant-time access to the least loaded block.
 #pragma once
 
-#include <algorithm>
 #include <cstdint>
 #include <numeric>
 #include <utility>
@@ -20,13 +19,7 @@ public:
     BlockLoads(BlockIndex num_blocks, std::int64_t max_size)
         : size_(num_blocks, 0), order_(num_blocks), position_(num_blocks) {
         std::iota(order_.begin(), order_.end(), 0);
-        // All keys are equal, but std::sort is not stable: for more than 16
-        // blocks it permutes them. This initial permutation decides ties
-        // between equally loaded blocks, so removing the call would change
-        // the computed partitions.
-        std::sort(order_.begin(), order_.end(),
-                  [this](BlockIndex a, BlockIndex b) { return size_[a] < size_[b]; });
-        for (BlockIndex p = 0; p < num_blocks; ++p) position_[order_[p]] = p;
+        std::iota(position_.begin(), position_.end(), 0);
         first_with_size_.assign(max_size + 4, num_blocks);
         first_with_size_[0] = 0;
     }

@@ -9,8 +9,7 @@ structure of the code and the tests.
   `-DHEDGESTREAM_SANITIZE=address,undefined`.
 - **Same partitions.** Refactorings and optimizations must not change any partition: compare with the
   previous binary, `tests/cli_test.py build/hedgestream old/hedgestream`. Seemingly irrelevant
-  details matter: the order in which floating-point operations are combined, and the order in which
-  `std::sort` and `std::nth_element` leave equal elements. Changes that intentionally alter results
+  details matter, such as the order in which floating-point operations are combined. Changes that intentionally alter results
   need a quality evaluation.
 - **Speed.** Compare changes to the kernel with the previous binary; ratios above 1 are slowdowns:
 

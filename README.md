@@ -246,7 +246,8 @@ be stored. Vertices without nets stay `kUnassigned`; `assign_isolated_vertices()
 
 The kernel is compiled as part of your program, with your flags. For full speed, use
 `-O3 -march=native` and, on Intel CPUs up to Cascade Lake, the branch alignment flag in
-[CMakeLists.txt](CMakeLists.txt); together they matter by up to 10%.
+[CMakeLists.txt](CMakeLists.txt); together they matter by up to 10%. Always add `-ffp-contract=off`:
+without it, partitions depend on the compiler and the CPU.
 
 ## How it works
 
@@ -266,12 +267,14 @@ The kernel is compiled as part of your program, with your flags. For full speed,
 5. **Restreaming.** Further passes keep the sketches, strengthen the penalty and skip nets that are
    internal to a block.
 
+HedgeStream is deterministic. The same input and options give the same partition with GCC and Clang, on
+Linux and macOS, and on all CPUs. Partitions differ from those of version 1.0, which did not guarantee
+this; use the tag `v1.0` to reproduce the results of the paper.
+
 ## Limitations
 
 - Weights of vertices and nets are ignored.
 - HedgeStream is sequential.
-- Partitions are deterministic for a given binary, but can differ between compilers and CPU types,
-  because rounding and the order of equal elements in standard library algorithms differ.
 
 ## Development
 
