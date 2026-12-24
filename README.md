@@ -268,7 +268,7 @@ without it, partitions depend on the compiler and the CPU.
    internal to a block.
 
 HedgeStream is deterministic. The same input and options give the same partition with GCC and Clang, on
-Linux and macOS, and on all CPUs. Partitions differ from those of version 1.0, which did not guarantee
+Linux and macOS, and on all CPUs. Partitions differ from those of version 1.0.0, which did not guarantee
 this; use the tag `v1.0` to reproduce the results of the paper.
 
 ## Limitations

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use HedgeStream in your research, please cite it."
 title: "HedgeStream: Balanced Hypergraph Partitioning in the Hyperedge-Stream Model"
 type: software
-version: 1.1.0
+version: 1.0.1
 license: MIT
 repository-code: "https://github.com/KaHIP/HedgeStream"
 authors:
